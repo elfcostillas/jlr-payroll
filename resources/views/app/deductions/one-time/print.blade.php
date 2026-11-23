@@ -138,8 +138,8 @@
         <table border="1" style="margin-top : 12px;border-collapse:collapse;width : 440px">
             <tr>
                 <td style="font-weight: bold;text-align: center;" rowspan="2">Head Count</td>
-                <td style="font-weight: bold;text-align: center;">BPN </td>
-                <td style="font-weight: bold;text-align: center;">BPS </td>
+                <td style="font-weight: bold;text-align: center;">North </td>
+                <td style="font-weight: bold;text-align: center;">South </td>
                 <td style="font-weight: bold;text-align: center;">QAD </td>
             </tr>
             <tr>
@@ -158,8 +158,8 @@
 
         <table border="1" style="margin-top : 12px;border-collapse:collapse;width : 440px">
             <tr>
-                <td style="width:33%;font-weight: bold;text-align: center;">BPN</td>
-                <td style="width:33%;font-weight: bold;text-align: center;">BPS</td>
+                <td style="width:33%;font-weight: bold;text-align: center;">North</td>
+                <td style="width:33%;font-weight: bold;text-align: center;">South</td>
                 <td style="width:33%;font-weight: bold;text-align: center;">QAD</td>
             </tr>
             <tr>
