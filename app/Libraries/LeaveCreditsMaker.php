@@ -30,6 +30,7 @@ class LeaveCreditsMaker {
             $employees = DB::table('employees')->whereIn('pay_type',[1,2])
             ->whereRaw("DATEDIFF('".$curdate."',date_hired) >= 365")
             ->whereNotNull('date_hired')
+            ->whereNull('exit_date')
             ->where('exit_status',1);
 
             $employees->select(DB::raw("biometric_id,date_hired,DATEDIFF('".$curdate."',date_hired) age_days "));

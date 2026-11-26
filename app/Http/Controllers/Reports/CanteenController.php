@@ -77,6 +77,11 @@ class CanteenController extends Controller
         $rank_n_file = $this->query($id,[5]);
         $sg = $this->mapper->empList($payroll_periods->sg_payroll_period);
 
+        $confi_wo_qad = $this->queryNoQAD($id,[1,2,3,4]);
+        $rank_n_file_wo_qad = $this->queryNoQAD($id,[5]);
+        $sg_wo_qad = $this->mapper->empListWoQAD($payroll_periods->sg_payroll_period);
+        
+
         $total_counts_jlr = DB::table('payrollregister_posted_s')
             ->where('period_id', $payroll_periods->jlr_payroll_period)
             ->selectRaw("
@@ -86,8 +91,26 @@ class CanteenController extends Controller
             ")
             ->first();
 
+        $total_counts_jlr_wo_qad = DB::table('payrollregister_posted_s')
+            ->join('employees','payrollregister_posted_s.biometric_id','=','employees.biometric_id')
+            ->where('period_id', $payroll_periods->jlr_payroll_period)
+            ->where('employees.location_id','!=', 3)
+            ->selectRaw("
+                COUNT(CASE WHEN payrollregister_posted_s.emp_level = 'confi' THEN 1 END) AS confi,
+                COUNT(CASE WHEN payrollregister_posted_s.emp_level = 'non-confi' THEN 1 END) AS non_confi,
+                COUNT(*) AS total
+            ")
+        ->first();
+
         $total_counts_sg = DB::table('payrollregister_posted_weekly')
             ->where('period_id', $payroll_periods->sg_payroll_period)
+            ->selectRaw("COUNT(*) AS total")
+            ->first();
+
+        $total_counts_sg_wo_qad = DB::table('payrollregister_posted_weekly')
+            ->join('employees','payrollregister_posted_weekly.biometric_id','=','employees.biometric_id')
+            ->where('period_id', $payroll_periods->sg_payroll_period)
+            ->where('employees.location_id','!=', 3)
             ->selectRaw("COUNT(*) AS total")
             ->first();
 
@@ -98,7 +121,13 @@ class CanteenController extends Controller
             'payroll_periods' => $payroll_periods,
             'total_counts_jlr' => $total_counts_jlr,
             'total_counts_sg' => $total_counts_sg,
-        ])->setPaper('letter','portrait');
+
+            'confi_wo_qad' => $confi_wo_qad, 
+            'rank_n_file_wo_qad' => $rank_n_file_wo_qad, 
+            'sg_wo_qad' => $sg_wo_qad, 
+            'total_counts_jlr_wo_qad' => $total_counts_jlr_wo_qad,
+            'total_counts_sg_wo_qad' => $total_counts_sg_wo_qad
+            ])->setPaper('letter','portrait');
         
         $pdf->output();
 
@@ -123,10 +152,35 @@ class CanteenController extends Controller
             ->whereIn('employees.emp_level',$emp_level)
             ->get();
     }
+
+    public function queryNoQAD($period_id,$emp_level)
+    {
+    
+        return DB::table('deduction_onetime_headers')
+            ->join('deduction_onetime_details','deduction_onetime_headers.id','=','deduction_onetime_details.header_id')
+            ->join('employees','employees.biometric_id','=','deduction_onetime_details.biometric_id')
+            ->select(DB::raw("deduction_onetime_details.*"))
+            ->where('deduction_onetime_headers.period_id',$period_id)
+            ->where('deduction_onetime_headers.deduction_type',8)
+            ->where('location_id','!=',3)
+            ->whereIn('employees.emp_level',$emp_level)
+            ->get();
+    }
 }
 
 
 /*
+
+
+select   COUNT(CASE WHEN payrollregister_posted_s.emp_level = 'confi' THEN 1 END) AS confi,
+COUNT(CASE WHEN payrollregister_posted_s.emp_level = 'non-confi' THEN 1 END) AS non_confi,
+COUNT(*) AS total
+from payrollregister_posted_s
+inner join employees on payrollregister_posted_s.biometric_id = employees.biometric_id
+where period_id = 95
+and employees.location_id != 3;
+
+
 SELECT deduction_onetime_details.* 
 FROM deduction_onetime_headers 
 INNER JOIN deduction_onetime_details ON deduction_onetime_headers.id = deduction_onetime_details.header_id
