@@ -71,11 +71,12 @@ class LeaveRequestHeaderMapper extends AbstractMapper {
 	public function searchEmployee($filter)
 	{	
 		
-		$result = $this->model->select(DB::raw("biometric_id,CONCAT(IFNULL(lastname,''),', ',IFNULL(firstname,''),' ',IFNULL(suffixname,'')) AS employee_name,employees.dept_id,employees.division_id,employees.job_title_id,job_title_name,dept_name,div_name"))
+		$result = $this->model->select(DB::raw("biometric_id,CONCAT(IFNULL(lastname,''),', ',IFNULL(firstname,''),' ',IFNULL(suffixname,''),' - ',LEFT(status_desc,3)) AS employee_name,employees.dept_id,employees.division_id,employees.job_title_id,job_title_name,dept_name,div_name"))
 					->from('employees')
 					->leftJoin('departments', 'departments.id','=', 'employees.dept_id')
 					->leftJoin('divisions', 'divisions.id','=', 'employees.division_id')
-					->leftJoin('job_titles', 'job_titles.id','=', 'job_title_id');
+					->leftJoin('job_titles', 'job_titles.id','=', 'job_title_id')
+					->leftJoin('emp_exit_status','exit_status','=','emp_exit_status.id');
 	
 		if($filter!=null){
 			if(array_key_exists('filters',$filter)){

@@ -364,7 +364,7 @@
                         var myWindow = $("#pop");
                         
                         myWindow.kendoWindow({
-                            width: "934", //1124 - 1152
+                            width: "1124", //1124 - 1152
                             height: "710",
                             title: "Leave Request Form",
                             visible: false,
