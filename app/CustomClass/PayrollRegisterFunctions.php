@@ -1087,7 +1087,7 @@ class PayrollRegisterFunctions
             '70 Hrs' => 0,
             '80 Hrs' => 0,
             '90 Hrs' => 0,
-            // '100+ Hrs' => 0,
+            '100+ Hrs' => 0,
         ];
 
         foreach($result as $employee)
@@ -1149,10 +1149,10 @@ class PayrollRegisterFunctions
                 $data['90 Hrs'] += 1;
             }
            
-            // if($employee->reg_ot >= 100 )
-            // {
-            //     $data['100+ Hrs'] += 1;
-            // }
+            if($employee->reg_ot >= 100 )
+            {
+                $data['100+ Hrs'] += 1;
+            }
         }
 
         

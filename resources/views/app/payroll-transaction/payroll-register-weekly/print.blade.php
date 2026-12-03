@@ -1060,10 +1060,13 @@
                     <td></td>
                 </tr>
                 @foreach($ot_summ_label as $key => $value)
+                    @if ($ot_summ_value[$key] > 0)
                         <tr>
                             <td style="padding:2px;"> {{ $value }} </td>
                             <td style="padding:2px;text-align:right;width:24px;"> {{ $ot_summ_value[$key] }} </td>
                         </tr>
+                    @endif
+                       
                 @endforeach
             </table>
             @if($otherOTTotal30)

@@ -554,10 +554,13 @@
             </tr>
 
             @foreach ($data->otSummary() as $key => $value )
-                <tr>
-                    <td style="padding:2px 6px;"> {{ $key }} </td>
-                    <td style="padding:2px 6px;text-align:right;"> {{ ($value > 0) ? (int) $value : ''  }} </td>
-                </tr>
+                @if ($value > 0)
+                    <tr>
+                        <td style="padding:2px 6px;"> {{ $key }} </td>
+                        <td style="padding:2px 6px;text-align:right;"> {{ ($value > 0) ? (int) $value : ''  }} </td>
+                    </tr>
+                @endif
+               
             @endforeach
         </table>
 
