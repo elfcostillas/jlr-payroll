@@ -1086,7 +1086,7 @@ class PayrollRegisterFunctions
             '60 Hrs' => 0,
             '70 Hrs' => 0,
             '80 Hrs' => 0,
-            // '90 Hrs' => 0,
+            '90 Hrs' => 0,
             // '100+ Hrs' => 0,
         ];
 
@@ -1138,16 +1138,16 @@ class PayrollRegisterFunctions
             {
                 $data['70 Hrs'] += 1;
             }
-            if($employee->reg_ot >= 80)
-            // if($employee->reg_ot >= 80 && $employee->reg_ot < 90)
+            // if($employee->reg_ot >= 80)
+            if($employee->reg_ot >= 80 && $employee->reg_ot < 90)
             {
                 $data['80 Hrs'] += 1;
             }
 
-            // if($employee->reg_ot >= 90 && $employee->reg_ot < 100)
-            // {
-            //     $data['90 Hrs'] += 1;
-            // }
+            if($employee->reg_ot >= 90 && $employee->reg_ot < 100)
+            {
+                $data['90 Hrs'] += 1;
+            }
            
             // if($employee->reg_ot >= 100 )
             // {
