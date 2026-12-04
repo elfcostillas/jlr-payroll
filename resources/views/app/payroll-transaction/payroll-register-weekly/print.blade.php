@@ -192,7 +192,7 @@
         </table>
     
     @foreach($data as $location)
-        
+       
         @php $summary = array();  @endphp
 
         @if($location->employees->count()>0)
