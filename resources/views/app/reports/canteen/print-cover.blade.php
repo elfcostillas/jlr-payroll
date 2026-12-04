@@ -335,7 +335,7 @@ use Carbon\Carbon;
 
         ?>
         <tr>
-            <td style="padding: 4px;width:17%;text-align: center;font-weight:bold;"></td>
+            <td style="padding: 4px;width:17%;text-align: center;font-weight:bold;">Total</td>
             <td style="padding: 4px;width:17%;text-align: center;"> {{ $total_counts }} </td> 
             <td style="padding: 4px;width:17%;text-align: center;"> {{ $total_counts_emp }}  </td>
             <td style="padding: 4px;width:17%;text-align: center;"> {{ compute_percentage($total_counts , $total_counts_emp) }} % </td>
@@ -371,6 +371,17 @@ use Carbon\Carbon;
             <td style="padding: 4px;width:17%;text-align: center;"> {{ $sg_count_wo_qad['bpn'] + $sg_count_wo_qad['bps'] + $sg_count_wo_qad['qad'] }}</td> 
             <td style="padding: 4px;width:17%;text-align: center;"> {{ $total_counts_sg_wo_qad->total }} </td>
             <td style="padding: 4px;width:17%;text-align: center;"> {{ compute_percentage($sg_count_wo_qad['bpn'] + $sg_count_wo_qad['bps'] + $sg_count_wo_qad['qad'], $total_counts_sg_wo_qad->total) }} %</td>
+        </tr>
+
+        <?php
+            $end_total = $confi_count_wo_qad['bpn'] + $confi_count_wo_qad['bps'] + $confi_count_wo_qad['qad'] + $ranknfile_count['bpn'] + $ranknfile_count['bps'] + $ranknfile_count['qad'] + $sg_count_wo_qad['bpn'] + $sg_count_wo_qad['bps'] + $sg_count_wo_qad['qad'];
+            $end_total_emp = $total_counts_jlr_wo_qad->confi + $total_counts_jlr_wo_qad->non_confi + $total_counts_sg_wo_qad->total;
+        ?>
+        <tr>
+            <td style="padding: 4px;width:17%;text-align: center;font-weight:bold;">Total</td>
+            <td style="padding: 4px;width:17%;text-align: center;"> {{ $end_total }}</td> 
+            <td style="padding: 4px;width:17%;text-align: center;"> {{ $end_total_emp }} </td>
+            <td style="padding: 4px;width:17%;text-align: center;"> {{ compute_percentage($end_total, $end_total_emp) }} %</td>
         </tr>
         
     </table>
