@@ -27,6 +27,8 @@
                 <td style="padding:2px 6px;text-align:right;" rowspan="{{ $division->departments->count() }}" > {{ number_format($payroll->getOTDivision($division),2) }} </td>
                 
                 @foreach ( $division->departments as $department)
+
+                    
                     @if (!$start)
                         <tr>
                     @endif
@@ -50,5 +52,28 @@
             </tr>
            
         </table>
+
+
+        <table>
+
+        
+            @foreach ($data->data as $department )
+                @foreach ($department->employees as $employee)
+                  
+                    @if($employee->reg_ot >= 70)
+                        <tr>
+                           
+                            <td style="padding:2px 6px;"> {{ $employee->lastname }}, {{ $employee->firstname }} </td>    
+                         
+                            <td style="padding:2px 6px;text-align:right;"> {{ number_format($employee->reg_ot,2) }} </td>    
+
+                        </tr>
+                    @endif
+                @endforeach
+            @endforeach
+        </table>
+       
+
+
 </body>
 </html>
