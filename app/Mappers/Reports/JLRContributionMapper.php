@@ -25,8 +25,7 @@ class JLRContributionMapper
 
     public function generate($year, $month,$emp_level)
     {
-     
-      
+
         if($emp_level == 'confi'){
             $locations = DB::table('employees')->select(DB::raw("distinct locations.*"))
             ->join('payrollregister_posted_s','payrollregister_posted_s.biometric_id','=','employees.biometric_id')
@@ -138,6 +137,50 @@ class JLRContributionMapper
 
         return $locations;
     
+    }
+
+    public function getChanges($year, $month,$emp_level)
+    {
+        if($month == 1)
+        {
+            $previous_month = 12;
+            $previous_year = $year - 1;
+        }
+        else{
+            $previous_month = $month - 1;
+            $previous_year = $year;
+        }
+
+        $deleted = DB::select("	
+            SELECT DISTINCT employees.biometric_id,lastname,firstname,'Deleted' as whathappened FROM payrollregister_posted_s 
+            inner join employees on payrollregister_posted_s.biometric_id = employees.biometric_id
+            inner join payroll_period on period_id = payroll_period.id
+            where month(payroll_period.date_from) =  $previous_month 
+            and year(payroll_period.date_from) = $previous_year 
+            and employees.biometric_id not in (
+                SELECT biometric_id FROM payrollregister_posted_s 
+                INNER JOIN payroll_period ON period_id = payroll_period.id
+                WHERE MONTH(payroll_period.date_from) = $month AND YEAR(payroll_period.date_from) = $year
+            );
+        ");
+
+        $added = DB::select("	
+            SELECT DISTINCT employees.biometric_id,lastname,firstname,'Added' as whathappened FROM payrollregister_posted_s 
+            inner join employees on payrollregister_posted_s.biometric_id = employees.biometric_id
+            inner join payroll_period on period_id = payroll_period.id
+            where month(payroll_period.date_from) =  $month 
+            and year(payroll_period.date_from) = $year 
+            and employees.biometric_id not in (
+                SELECT biometric_id FROM payrollregister_posted_s 
+                INNER JOIN payroll_period ON period_id = payroll_period.id
+                WHERE MONTH(payroll_period.date_from) = $previous_month AND YEAR(payroll_period.date_from) = $previous_year
+            );
+        ");
+
+        return [
+            'deleted' => $deleted,
+            'added' => $added
+        ];
     }
 
     public function generateS($year, $month,$emp_level)

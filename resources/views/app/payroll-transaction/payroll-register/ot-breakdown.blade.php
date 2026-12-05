@@ -54,7 +54,7 @@
         </table>
 
 
-        <table>
+        <table style>
 
         
             @foreach ($data->data as $department )

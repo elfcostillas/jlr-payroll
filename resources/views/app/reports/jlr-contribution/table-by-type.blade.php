@@ -34,7 +34,8 @@
     <table>
         <tr>
             <td>
-                Confi <br>
+                {{ strtoupper($src) }}
+                <br>
                 @if ($type==2)
                     HDMF Contribution  
                 @endif
@@ -262,5 +263,23 @@
          
         </tr>   
     </table>
+
+    <table border=1 style="border-collapse: collapse;">
+        <tr>
+            <td>Last Name</td>
+            <td>First Name</td>
+            <td>Action</td>
+        @foreach($changes as $change)
+            @foreach($change as $employee)
+                <tr>
+                    <td>{{ $employee->lastname }}</td>
+                    <td>{{ $employee->firstname }}</td>
+                    <td>{{ $employee->whathappened }}</td>
+                </tr>
+            @endforeach
+        @endforeach
+    </table>
+            
+
 </body>
 </html>
