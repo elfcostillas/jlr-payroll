@@ -120,6 +120,19 @@ class ThirteenthMonthJLRController extends Controller
 
     }
 
+    public function bank_transmittalRnF(Request $request)
+    {
+      
+        $year = $request->year;
+        $month = $request->month;
+
+        $result = $this->mapper->getPostedJLR($year,$month,'non-confi');
+
+        $this->rcbc->setValues($result);
+        return Excel::download($this->rcbc,"ThirteenthMonthBankTransmittal_JLR_$year.'_'.$month.xlsx");
+
+    }
+
     public function post(Request $request)
     {
         $year = $request->cyear;
@@ -127,6 +140,23 @@ class ThirteenthMonthJLRController extends Controller
 
         if(!$this->mapper->isPostedJLR($year,$month,'confi')){
             $result = $this->mapper->post13thMonthJLR($year,$month,'confi');
+        }else{
+            $str = ($month == 1) ? '1sf half' : '2nd half';
+
+            return response()->json(['error'=>"Year $year $str is already posted."])->setStatusCode(500);
+        }
+
+        return response()->json(['success'=>"13th Month of year $year was successfully posted."]);
+
+    }
+
+    public function postRnF(Request $request)
+    {
+        $year = $request->cyear;
+        $month = $request->cmonth;
+
+        if(!$this->mapper->isPostedJLR($year,$month,'non-confi')){
+            $result = $this->mapper->post13thMonthJLR($year,$month,'non-confi');
         }else{
             $str = ($month == 1) ? '1sf half' : '2nd half';
 
@@ -159,12 +189,47 @@ class ThirteenthMonthJLRController extends Controller
 
     }
 
+    
+    public function printRnF(Request $request)
+    {
+        $year = $request->year;
+        $month = $request->month;
+
+        $result = $this->mapper->getNetpayJLR($year,$month,'non-confi');
+
+        $period = ($month == 1) ? 'December '.$year.' - April '.$year : 'May '.$year.'  - November '.$year; 
+
+        $pdf = PDF::loadView('app.payroll-transaction.thirteenth-month-confi.print',['data'=> $result,'period' => $period])->setPaper('letter','portrait');
+        $pdf->output();
+
+        $dom_pdf = $pdf->getDomPDF();
+    
+        $canvas = $dom_pdf->get_canvas();
+        $canvas->page_text(40, 758, date_format(now(),"m/d/Y H:i:s"), null, 10, array(0, 0, 0));
+        $canvas->page_text(510, 758, "Page {PAGE_NUM} of {PAGE_COUNT} ", null, 10, array(0, 0, 0));
+
+        return $pdf->stream('DTR.pdf'); 
+
+    }
+
     public function downloadInactive(Request $request)
     {
         $year = $request->year;
         $month = $request->month;
 
         $result = $this->mapper->buildDataJLRConfiInActive($request->year,$request->month);
+        $this->excel->setValues($result);
+
+        return Excel::download($this->excel,"ThirteenthMonthConfi{$request->year}.xlsx");
+
+    }
+
+    public function downloadInactiveRnF(Request $request)
+    {
+        $year = $request->year;
+        $month = $request->month;
+
+        $result = $this->mapper->buildDataJLRRnFInActive($request->year,$request->month);
         $this->excel->setValues($result);
 
         return Excel::download($this->excel,"ThirteenthMonthConfi{$request->year}.xlsx");

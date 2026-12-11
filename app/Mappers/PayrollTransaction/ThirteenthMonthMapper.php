@@ -106,6 +106,25 @@ class ThirteenthMonthMapper extends AbstractMapper
         return $result;
     }
 
+    public function getRnFR($year,$months)
+    {
+        $payroll_periods = $this->getPayrollPeriodsJLR($year,$months)->get();
+
+        $biometric_ids = DB::table('payrollregister_posted_s')
+            ->leftJoin('employees','payrollregister_posted_s.biometric_id','=','employees.biometric_id')
+            ->whereIn('payrollregister_posted_s.period_id',$payroll_periods->pluck('id'))
+            ->where('employees.emp_level','=',5)
+            ->where('employees.exit_status','!=',1)
+            ->select('employees.biometric_id')
+            ->distinct();
+
+        $result = $this->empQueryR()
+          
+            ->whereIn('employees.biometric_id',$biometric_ids->pluck('biometric_id'))
+            ->where('employees.emp_level','=',5);
+        return $result;
+    }
+
     function buildData($year)
     {
         
@@ -318,6 +337,44 @@ class ThirteenthMonthMapper extends AbstractMapper
             ->delete();
         
         $employees = $this->getConfiR($year,$months)->get();
+        
+        foreach($employees as $employee)
+        {
+            $e = $this->employeeJLRFactory($employee,$year,$months);
+
+            if($e){
+                DB::table('thirteenth_month')->insert([
+                    'user_id' => Auth::user()->id,
+                    'pyear' => $year,
+                    'semi_annual' => $months,
+                    'biometric_id' => $e->getBiometricID(),
+                    'net_pay' => $e->getNetPay(),
+                    'gross_pay' => $e->getGrossPay(),
+                    'created_on' => now(),
+                    'stat' => 'DRAFT-R',
+                    'emp_level' => 'confi']);
+            }
+
+            $employee->thirteenth_pay = $e;
+        }
+
+        return [
+            'employees' => $employees,
+            'payroll_periods' => $this->getPayrollPeriodsJLR($year,$months)->get(),
+        ];
+
+    }
+
+    public function buildDataJLRRnFInActive($year,$months)
+    {
+        DB::table('thirteenth_month')
+            ->where('pyear' ,$year)
+            ->where('semi_annual' ,$months)
+            ->where('user_id',Auth::user()->id)
+            ->where('stat','=','DRAFT-R')
+            ->delete();
+        
+        $employees = $this->getRnFR($year,$months)->get();
         
         foreach($employees as $employee)
         {

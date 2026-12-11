@@ -986,11 +986,11 @@ Route::middleware('auth')->prefix('payroll-transaction')->group(function(){
 
         // Route::post('insert-or-update',[ThirteenthMonthJLRController::class,'insertOrUpdate']);
         Route::get('download-excel/{year}/{month}',[ThirteenthMonthJLRController::class,'downloadRnF']);
-        // Route::get('download-banktransmittal/{year}/{month}',[ThirteenthMonthJLRController::class,'bank_transmittal']);
-        // Route::post('post',[ThirteenthMonthJLRController::class,'post']);
+        Route::get('download-banktransmittal/{year}/{month}',[ThirteenthMonthJLRController::class,'bank_transmittalRnF']);
+        Route::post('post',[ThirteenthMonthJLRController::class,'postRnF']);
 
-        // Route::get('print-payslip/{year}/{month}',[ThirteenthMonthJLRController::class,'print']);
-        // Route::get('download-excel-inactive/{year}/{month}',[ThirteenthMonthJLRController::class,'downloadInactive']);
+        Route::get('print-payslip/{year}/{month}',[ThirteenthMonthJLRController::class,'printRnF']);
+        Route::get('download-excel-inactive/{year}/{month}',[ThirteenthMonthJLRController::class,'downloadInactiveRnF']);
         // Route::get('download-conso/{year}/{month}',[ThirteenthMonthJLRController::class,'conso']);
     });
 });
