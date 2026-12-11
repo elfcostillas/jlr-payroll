@@ -58,7 +58,7 @@ class JLRContributionsController extends Controller
         $result = $this->mapper->generate($request->year,$request->month,$request->emp_level);
         $type = $request->type;
 
-        $changes = $this->mapper->getChanges($request->year,$request->month,$request->emp_level);
+        $changes = $this->mapper->getChanges($request->year,$request->month,$request->emp_level,$type);
 
         /*
         $deleted = DB::select("	

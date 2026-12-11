@@ -88,6 +88,14 @@ class ThirteenthMonthJLRController extends Controller
         return Excel::download($this->excel,"ThirteenthMonthConfi{$request->year}.xlsx");
     }
 
+    public function downloadRnF(Request $request)
+    {
+        $result = $this->mapper->buildDataJLRRankAndFile($request->year,$request->month);
+        $this->excel->setValues($result);
+
+        return Excel::download($this->excel,"ThirteenthMonthRanknFile{$request->year}.xlsx");
+    }
+
     public function bank_transmittal(Request $request)
     {
         /*

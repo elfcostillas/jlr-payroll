@@ -57,7 +57,8 @@ class ThirteenthMonthMapper extends AbstractMapper
     public function empQuery()
     {
         $result = DB::table('employees')
-            ->where('employees.exit_status',1);
+            ->where('employees.exit_status',1)
+            ->where('job_title_id','!=',130);
 
         return $result;
     }
@@ -81,6 +82,7 @@ class ThirteenthMonthMapper extends AbstractMapper
     {
         $result = $this->empQuery()
             ->where('emp_level','=',5);
+           
         return $result;
     }
 
@@ -384,9 +386,10 @@ class ThirteenthMonthMapper extends AbstractMapper
        
         $monthly_arr = [];
 
+
         foreach($months as $key => $value)
         {
-
+           
             $payroll_periods = $this->getPayrollPeriodsByMonth($year,$key);
             
             $copmensations = DB::table('posted_other_compensations')
@@ -411,6 +414,7 @@ class ThirteenthMonthMapper extends AbstractMapper
                     + sum(ifnull(bl_wpay_amount,0.00))
                     + sum(ifnull(vl_wpay_amount,0.00))
                     + sum(ifnull(svl_amount,0.00))
+                    + sum(ifnull(daily_allowance,0.00))
                     + sum(ifnull(semi_monthly_allowance,0.00))
                     + sum(ifnull(leghol_count_amount,0.00))
                     + sum(ifnull(sphol_count_amount,0.00))
@@ -563,7 +567,15 @@ class ThirteenthMonthMapper extends AbstractMapper
         ->whereIn('period_id',$payroll_periods->pluck('id'))
         ->where('compensation_type','=',19)
         ->where('biometric_id',$employee->biometric_id)
-         ->where('period_id','!=',73);
+        ->where('period_id','!=',73);
+
+        $deductions = DB::table('deduction_onetime_headers')
+            ->join('posted_onetime_deductions','deduction_onetime_headers.id','=','posted_onetime_deductions.deduction_id')
+            ->whereIn('posted_onetime_deductions.period_id',$payroll_periods->pluck('id'))
+            ->where('biometric_id',$employee->biometric_id)
+            ->where('posted_onetime_deductions.deduction_type','=',23)
+            ->whereIn('posted_onetime_deductions.period_id',[88])
+            ->select('posted_onetime_deductions.period_id','posted_onetime_deductions.amount');
         
         $payrolls = DB::table('payrollregister_posted_s')
                 ->whereIn('period_id',$payroll_periods->pluck('id'))
@@ -576,6 +588,9 @@ class ThirteenthMonthMapper extends AbstractMapper
              ->leftJoinSub($copmensations,'subQuery2',function($join){ 
                 $join->on('payroll_period.id','=','subQuery2.period_id');
             })
+            ->leftJoinSub($deductions,'subQuery3',function($join){ 
+                $join->on('payroll_period.id','=','subQuery3.period_id');
+            })
 
 
             // ->select(DB::raw("payroll_period.id,ifnull(subQuery.basic_pay,0.00) as basic_pay,late_eq_amount"))
@@ -584,10 +599,12 @@ class ThirteenthMonthMapper extends AbstractMapper
                     + ifnull(bl_wpay_amount,0.00) 
                     + ifnull(vl_wpay_amount,0.00)
                     + ifnull(svl_amount,0.00)
+                    + ifnull(daily_allowance,0.00)
                     + ifnull(semi_monthly_allowance,0.00)
                     + ifnull(leghol_count_amount,0.00)
                     + ifnull(sphol_count_amount,0.00)
                     + ifnull(subQuery2.amount,0.00)
+                    - ifnull(subQuery3.amount,0.00)
                     as basic_pay"))
             ->whereIn('id',$payroll_periods->pluck('id'));
 

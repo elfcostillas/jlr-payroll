@@ -139,8 +139,15 @@ class JLRContributionMapper
     
     }
 
-    public function getChanges($year, $month,$emp_level)
+    public function getChanges($year, $month,$emp_level,$type)
     {
+      
+        /*
+            1 = SSS
+            2 = HDMF
+            3 = PHIL
+        */
+
         if($month == 1)
         {
             $previous_month = 12;
