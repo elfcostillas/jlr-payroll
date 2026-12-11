@@ -44,16 +44,35 @@ class ThirteenthMonthJLRController extends Controller
     public function showTable(Request $request)
     {
         // dd($request->year,$request->month);
+
+        $year = $request->cyear;
+        $month = $request->cmonth;
+
+        $is_posted = false;
+
         $result = $this->mapper->buildDataJLRConfi($request->year,$request->month);
 
-        return view("app.payroll-transaction.thirteenth-month-confi.table",['data' => $result]);
+        if(!$this->mapper->isPostedJLR($year,$month,'confi')){
+            $is_posted = true;
+        }
+
+        return view("app.payroll-transaction.thirteenth-month-confi.table",['data' => $result, 'is_posted' => $is_posted]);
     }
 
     public function showTableRankAndFile(Request $request)
     {
+        $year = $request->cyear;
+        $month = $request->cmonth;
+
+        $is_posted = false;
+
         $result = $this->mapper->buildDataJLRRankAndFile($request->year,$request->month);
 
-        return view("app.payroll-transaction.thirteenth-month-rank.table",['data' => $result]);
+        if(!$this->mapper->isPostedJLR($year,$month,'non-confi')){
+            $is_posted = true;
+        }
+
+        return view("app.payroll-transaction.thirteenth-month-rank.table",['data' => $result, 'is_posted' => $is_posted]);
     }
 
     public function index_rankAndFile(Request $request)

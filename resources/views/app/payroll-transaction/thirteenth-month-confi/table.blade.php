@@ -103,6 +103,7 @@ function nformat($n)
                 <td  class="p02 r-align"> 
                        <input class="inputfield editable {{ $employee->thirteenth_pay->getBasicPay($iPeriod->id)['tag'] }}" id="{{$employee->thirteenth_pay->getBiometricID()}}|{{$iPeriod->id}}" 
                         type="text" 
+                        {{ $is_posted ? 'readonly' : '' }}
                         value="{{ nformat($employee->thirteenth_pay->getBasicPay($iPeriod->id)['value']) }}"> 
                 </td>
             @endforeach
